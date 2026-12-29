@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玩具島｜台灣玩具店探索地圖 3.0</title>
+<meta name="description" content="探索台灣玩具店，以縣市、品牌來源、玩具類型篩選收藏實體門市。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+ <a class="brand" href="#" aria-label="玩具島首頁"><span class="brand-mark"><img src="assets-toy-soldier-logo.png" alt="Q 版玩具兵"></span><span>玩具島<small>TOY ISLAND</small></span></a>
+ <nav aria-label="功能"><button class="nav-btn active" data-view="explore"><span class="nav-icon">⌖</span> 探索地圖</button><button class="nav-btn" data-view="stats"><span class="nav-icon">▥</span> 分布統計</button><button class="nav-btn" data-view="saved"><span class="nav-icon">♡</span> 收藏／評比 <span id="savedCount" class="little-count">0</span></button></nav>
+ <button class="primary add-btn" id="addBtn"><span>＋</span> 新增店家</button>
+</header>
+<main>
+ <section class="intro">
+  <div class="intro-copy"><div class="eyebrow"><span class="live-dot"></span> 玩具探險圖鑑 • TOY ATLAS 3.0</div><h1>台灣玩具店<br>探索地圖<span>！</span></h1><p>從模型、電玩到潮玩盲盒，跟著探店影片尋寶！比較商品價格、品質，建立你的收藏路線。</p></div>
+  <div class="intro-manga"><img src="assets-manga-hero.png" alt="原創英雄漫畫插畫：呆萌玩具兵、科技地圖與收藏玩具"></div>
+ </section>
+ <section class="metrics" aria-label="收錄店家概覽">
+  <article><div class="metric-icon coral">⌖</div><div><span>收錄實體據點</span><strong id="totalMetric">—</strong><small id="totalBreakdown">門市與商場</small></div></article>
+  <article><div class="metric-icon blue">◫</div><div><span>涵蓋縣市</span><strong id="citiesMetric">—</strong><small>／22 縣市</small></div></article>
+  <article><div class="metric-icon yellow">✦</div><div><span>玩具類型</span><strong id="categoryMetric">—</strong><small>種探索方向</small></div></article>
+  <article><div class="metric-icon purple">◎</div><div><span>品牌來源</span><strong id="countryMetric">—</strong><small>已辨識國家／地區</small></div></article>
+ </section>
+ <section id="exploreSection">
+  <div class="section-title"><div><h2>探索玩具地圖</h2><p>選擇縣市或玩具類型，尋找你的下一間口袋店。</p></div><button id="downloadBtn" class="outline">⇩ 匯出 CSV</button></div>
+  <div class="filters">
+   <label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜尋店名、地址、品牌…" autocomplete="off" aria-label="搜尋店家"></label>
+   <label class="select-wrap"><small>縣市</small><select id="cityFilter" aria-label="縣市"></select></label>
+   <label class="select-wrap"><small>類型</small><select id="categoryFilter" aria-label="玩具類型"></select></label>
+   <label class="select-wrap"><small>品牌來源</small><select id="countryFilter" aria-label="品牌來源"></select></label>
+   <button id="resetBtn" class="reset">重設</button>
+  </div>
+  <div class="scope-row" aria-label="據點型態"><span>據點型態</span><div class="scope-buttons"><button data-kind="all" class="active" aria-pressed="true">全部 <b id="scopeAll"></b></button><button data-kind="店家" aria-pressed="false">單一門市 <b id="scopeShops"></b></button><button data-kind="商場／商圈" aria-pressed="false">商場／商圈 <b id="scopeVenues"></b></button></div></div>
+  <div class="photo-filter"><label><input id="photoOnly" type="checkbox"> 只顯示已收錄實景照片的據點 <b id="photoCount"></b></label><label><input id="videoOnly" type="checkbox"> 已收錄影片 <b id="videoCount"></b></label><label><input id="priceOnly" type="checkbox"> 有公開參考價 <b id="priceCount"></b></label></div>
+  <div class="quick" id="quickCats" aria-label="快速類型篩選"></div>
+  <div class="workspace">
+   <section class="map-panel">
+    <div class="panel-top"><div><h3>台灣玩具店分布</h3><span id="mapCaption">以收錄據點數為準</span></div><span class="map-mode">● 縣市數量</span></div>
+    <div class="map-stage">
+      <div class="map-grid"></div>
+      <div class="map-controls"><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="縮小">−</button><button id="mapReset" aria-label="重置地圖">⌂</button></div>
+      <svg id="taiwanMap" viewBox="0 0 640 620" role="group" aria-label="台灣縣市店家分布互動地圖"></svg>
+      <div class="legend"><span><i class="lg zero"></i> 尚無收錄</span><span><i class="lg low"></i> 1–9</span><span><i class="lg mid"></i> 10–29</span><span><i class="lg high"></i> 30+</span></div>
+    </div>
+    <div class="map-foot"><span>ⓘ 地圖為縣市級示意，點選店家可開啟實際地址導航。</span><button class="link-btn" id="allCities">顯示全台</button></div>
+   </section>
+   <section class="list-panel">
+    <div class="panel-top"><div><h3 id="listTitle">全台店家</h3><span id="resultCount">載入中…</span></div><select id="sort" aria-label="排序"><option value="default">預設排序</option><option value="rating">公開綜合評分</option><option value="value">我的價格合理度</option><option value="quality">我的商品品質</option><option value="overall">我的綜合評比</option><option value="name">店名排序</option><option value="city">縣市排序</option></select></div>
+    <div id="storeList" class="store-list" aria-live="polite"></div>
+    <div class="list-foot"><button id="moreBtn" class="outline">顯示更多</button><span id="listPage"></span></div>
+   </section>
+  </div>
+  <details class="method"><summary>資料說明與使用方式</summary><p>資料來自公開商家名錄、品牌官網及經銷名錄，整理日期：2026/12/26。門市／櫃位與商場／商圈分開計數，商場可能包含已收錄門市，因此合計為據點筆數而非獨立店家數。收錄數不是全台完整普查；店址、營業與庫存可能變更。國別指已知代表性商品品牌或通路品牌的來源地，不指店主國籍、製造產地或所有商品的來源。未確認者另列；多分類店家可出現在多個分類的統計中。</p><p>店家簡介依既有收錄分類與公開品牌／地址整理；AI 類型插畫不代表實際門市或商品。實景參考照片附原始資料來源，拍攝時間可能較早；尚未取得可確認照片的據點提供店家專屬相片查詢連結。點擊店家即可查看原始來源、店址及 Google Maps；收藏、造訪與自行新增資料存於目前瀏覽器。影片附來源頻道、發布日期與範圍，舊址或商場內店家影片會標明；未收錄影片的店家提供專屬 YouTube 搜尋。公開參考價是有日期的商品例子，官網或歷史價格不代表該門市現貨或即時售價。價格合理度與貨品品質由使用者親自評比，未評比不給分；公開綜合星等不等同商品品質。個人評比儲存於目前瀏覽器。</p></details>
+ </section>
+ <section id="statsSection" hidden>
+  <div class="section-title"><div><h2>玩具店分布統計</h2><p>全台收錄據點的縣市、類型及品牌來源；點選圖表可切換探索篩選。</p></div><button class="outline" id="statsDownload">⇩ 匯出全部 CSV</button></div>
+  <article class="chart-panel kind-panel"><h3>據點型態</h3><p>單一門市／櫃位與多店聚集的商場／商圈分開統計。</p><div id="kindChart" class="bar-chart"></div></article>
+  <div class="stats-grid"><article class="chart-panel"><h3>縣市據點排行</h3><p>收錄筆數，非全台店家普查</p><div id="cityChart" class="bar-chart"></div></article><div class="chart-stack"><article class="chart-panel"><h3>玩具類型分布</h3><p>一筆據點可具有多種類型，分類數不可直接加總</p><div id="catChart" class="bar-chart"></div></article><article class="chart-panel"><h3>品牌來源地</h3><p>已知代表品牌／通路來源；可複選</p><div id="countryChart" class="bar-chart"></div></article></div></div>
+ </section>
+ <section id="savedSection" hidden>
+  <div class="section-title"><div><h2>我的玩具口袋名單</h2><p>收藏、造訪紀錄與價格／品質評比，僅存於你的瀏覽器。</p></div><button class="outline" id="savedDownload">⇩ 匯出名單</button></div>
+  <div class="saved-tabs"><button data-saved="favorite" class="chip active">♡ 我的收藏 <span id="favoriteNumber"></span></button><button data-saved="visited" class="chip">✓ 已造訪 <span id="visitedNumber"></span></button><button data-saved="review" class="chip">★ 我的評比 <span id="reviewNumber"></span></button></div>
+  <div id="savedList" class="saved-grid"></div>
+ </section>
+</main>
+<footer><span>玩具島 <b>TOY ISLAND</b></span><span>店家資料僅供探索參考・出發前請確認最新資訊</span></footer>
+<dialog id="detailDialog"><div class="dialog-top"><span>店家探險圖鑑</span><button class="close" data-close="detailDialog" aria-label="關閉">×</button></div><div id="detailContent"></div></dialog>
+<dialog id="addDialog"><div class="dialog-top"><span>新增玩具店</span><button class="close" data-close="addDialog" aria-label="關閉">×</button></div><form id="addForm"><p>補充你的口袋店，資料只存於這台裝置的瀏覽器，並標記為「自行新增」。</p><label>店名 *<input name="name" required maxlength="100" placeholder="例：某某玩具店"></label><label>縣市 *<select name="city" id="addCity" required></select></label><label>地址／商場 *<input name="address" required maxlength="160" placeholder="區、路、門牌或商場名稱"></label><label>主要玩具類型<select name="cat" id="addCat" required></select></label><label>品牌來源地<select name="country" id="addCountry" required></select></label><label>代表品牌<input name="brands" maxlength="120" placeholder="例：LEGO、BANDAI"></label><label>店家電話<input name="phone" type="tel" maxlength="30"></label><label>官方網站／資料來源<input name="url" type="url" placeholder="https://"></label><button class="primary" type="submit">儲存店家</button></form></dialog>
+<div id="toast" role="status"></div>
+<script src="data.js"></script><script src="store-media.js"></script><script src="store-photos.js"></script><script src="store-evaluation.js"></script><script src="app.js"></script>
+</body></html>
